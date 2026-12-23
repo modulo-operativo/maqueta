@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nexo · Comparar propuestas</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw 3vw;background:#f4f6f4;color:#16382e;font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:2100px}header,section>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1,h2,p{margin:0;letter-spacing:-.03em}h2{font-size:19px}p{color:#576c67;margin:7px 0 23px}a{color:inherit;text-underline-offset:4px}button{font:inherit;border:0;background:#e1e9e5;padding:11px 16px;cursor:pointer;border-radius:10px;color:inherit}button[aria-pressed=true]{background:#123d34;color:white}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw}section{border:1px solid #dfe7e4;padding:16px;background:#fff;border-radius:18px}img{display:block;width:100%;margin:auto;border-radius:10px;border:1px solid #dfe7e4}body.mobile img{max-width:390px}section a:first-of-type{font-weight:550;font-size:14px}section p{font-size:14px;min-height:44px;margin-bottom:10px}footer{margin-top:24px}@media(max-width:950px){main{grid-template-columns:1fr;gap:18px}section p{min-height:0}}
+</style>
+<header><h1>Tres formas de trabajar</h1><div><button aria-pressed="true">Dirección</button> <button aria-pressed="false">Captura en móvil</button></div></header>
+<p>Huevos Tamago · Datos ficticios. Pulsa una imagen para verla en tamaño completo.</p>
+<main></main><footer><a href="./#organizacion">Explorar la organización de una empresa →</a></footer>
+<script>
+function paint(mobile){
+ document.body.classList.toggle('mobile',mobile)
+ document.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(mobile))))
+ document.querySelector('main').innerHTML=['A','B','C'].map((id,i)=>{
+ const src='vistas/'+(mobile?'tarea-':'')+id+'.png'
+ const explain=mobile?['Botones en parejas con el icono centrado.','Una fila compacta para cada tarea.','La primera acción destaca sobre las demás.']:['La cifra principal ocupa el centro de la pantalla.','Indicadores, gráfica y turnos en una vista compacta.','La gráfica destaca junto a los indicadores de hoy.']
+ return `<section><div><h2>${id} · ${['Esencial','Analítica','Panorama'][i]}</h2><a href="./#${id}">Probar ${id} →</a></div><p>${explain[i]}</p><a href="${src}"><img src="${src}" alt="Diseño ${id} de ${mobile?'Mi jornada':'Resumen de hoy'}"></a></section>`
+ }).join('')
+}
+document.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>paint(i===1))
+paint(false)
+</script></html>

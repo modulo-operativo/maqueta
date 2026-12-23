@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Organizador · Gestión avícola</title><link rel="stylesheet" href="style.css">
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Organizador · Gestión avícola</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="nexo.css">
 <body><button id="veil" aria-label="Cerrar menú" hidden></button><aside></aside><main><header></header><article></article></main><dialog></dialog><div role="status" id="toast" hidden></div>
 <script>
 // Carga en orden también al abrir index.html directamente con un servidor local pequeño.
-const modules=['visual','app','movimientos','metricas','jornada','huevo','levante','acuerdos','guias','galpon','transporte','organizador']
+const modules=['visual','app','movimientos','metricas','jornada','huevo','levante','acuerdos','guias','galpon','transporte','nexo','tablero','organizador']
 function loadDemo(index=0,attempt=0){
  if(index>=modules.length)return
  const el=document.createElement('script')

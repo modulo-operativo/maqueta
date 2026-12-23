@@ -88,3 +88,23 @@ textarea{width:100%;margin-top:8px;border:1px solid var(--line);padding:12px;bor
 .turnPanel li.checked{color:var(--ink)}.turnPanel li.checked i{background:#167255;color:white}.turnPanel p{font-size:13px}.turnPanel li>div{min-width:0}
 @media(max-width:560px){.turnPanel ol{grid-template-columns:1fr}}
 
+
+.roadStops{list-style:none;padding:0;margin:13px 0 0}.roadStops li{display:flex;align-items:flex-start;gap:14px;position:relative;padding:14px 0 21px}.roadStops li>div{flex:1;min-width:0}.roadStops li i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;font-weight:600;font-style:normal;background:var(--bg);color:var(--muted);z-index:1}
+.roadStops li:not(:last-child):before{content:'';position:absolute;left:16px;top:44px;bottom:-16px;border-left:2px dashed var(--line)}
+.roadStops li.passed:before{border-left:2px solid var(--accent)}
+.roadStops li.passed i{color:var(--accent);background:var(--light)}.roadStops li.current i{background:var(--brand);color:white;box-shadow:0 0 0 5px var(--light)}
+.roadStops strong{font-size:17px;display:block;margin:3px 0}.roadStops p{font-size:14px;margin:0 0 3px}.roadStops li.current strong{color:var(--accent)}
+.cargoNow{background:var(--light);color:var(--accent);display:flex;align-items:center;gap:15px;padding:18px;border-radius:13px}.cargoNow strong{font-size:21px}
+.roadGrid .row+div>strong,.roadMoney strong{display:block;font-size:17px}
+.roadGrid .primary{min-height:50px}.roadGrid.driving{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.roadGrid.driving>div:last-child{order:-1}
+.roadCharges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:16px;overflow-wrap:anywhere}
+.roadClient{border-bottom:1px solid var(--line);margin:10px 0}.roadClient button{margin:0 0 10px auto}
+.roadBar select{max-width:100%}.roadBar>div{overflow-wrap:anywhere;min-width:0}
+@media(max-width:1030px){.roadGrid.driving{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:740px){.roadCharges{grid-template-columns:minmax(0,1fr)}.roadBar label,.roadBar select{width:100%}.roadStops li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px 12px}.roadStops li .tag{grid-column:2;justify-self:start}.roadStops strong{font-size:16px}.flockTabs .tabs{gap:4px;justify-content:flex-start}.flockTabs .tabs button{white-space:normal;flex:1}.roadGrid.driving .primary{min-height:54px;font-size:16px}}
+
+
+.dark .identity:has(.wordmark){background:transparent}
+.roadGrid .row strong,.roadMoney strong,.roadBar strong{overflow-wrap:anywhere}
+.roadBar label{max-width:100%}.roadCharges .row{align-items:flex-start}
+

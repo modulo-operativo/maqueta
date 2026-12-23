@@ -13,7 +13,7 @@ const companies=names.map((name,i)=>{
  versions:[],catalog:i===0?types.map((t,j)=>({t,price:340+j*35,low:40+6*j,high:46+6*j})):[],feed:houses.length?[['Producto',i?'Levante 1':'Postura 1',0],['Ubicación','Depósito norte',0]]:[],events:[]}
 })
 let ci=0,c=companies[0],role=0,page='map',hi=0,fi=0,sub=0,period=0,offline=false,sequence=0
-const nav={trips:['Viajes y rutas','truck'],flock:['Ventas de aves','bird'],guides:['Mis guías Hy-Line','list'],market:['Producción y ventas','egg'],dash:['Indicadores','home'],companies:['Mis empresas','city'],model:['Modelo de negocio','org'],lots:['Lotes y aperturas','bird'],map:['Granjas y galpones','farm'],users:['Usuarios y permisos','people'],prices:['Precios y tarifas','price'],weights:['Pesos y tipologías','weight'],feed:['Catálogo de alimento','box'],ops:['Mi jornada','list'],review:['Revisión de Dirección','check'],log:['Historial de cambios','time'],prefs:['Configuración','settings']}
+const nav={home:['Inicio','home'],org:['Organización','org'],book:['Diccionario','book'],trips:['Viajes y rutas','truck'],flock:['Ventas de aves','bird'],guides:['Mis guías Hy-Line','list'],market:['Producción y ventas','egg'],dash:['Indicadores','home'],companies:['Mis empresas','city'],model:['Ficha y procesos','city'],lots:['Lotes y aperturas','bird'],map:['Granjas y galpones','farm'],users:['Usuarios y permisos','people'],prices:['Precios y tarifas','price'],weights:['Pesos y tipologías','weight'],feed:['Catálogo de alimento','box'],ops:['Mi jornada','list'],review:['Revisión de Dirección','check'],log:['Historial de cambios','time'],prefs:['Configuración','settings']}
 const b=(label,action,cl='',ic='')=>`<button type="button" class="${cl}" data-a="${action}">${ic?icon(ic):''}${label}</button>`
 const tag=(t,k='')=>`<span class="tag ${k}">${t}</span>`,hint=t=>`<p class="hint">${t}</p>`,logo=x=>x.logo?`<img alt="${x.name}" src="assets/${x.logo}">`:icon('city',32)
 const row=(a,z='')=>`<div class="row"><div>${a}</div>${z}</div>`,panel=(x,cl='')=>`<section class="${cl}">${x}</section>`,empty=t=>`<p class="empty">${t}</p>`
@@ -29,19 +29,16 @@ const grants=u=>[[u[1],u[2]],...(u.extra||[])]
 const covers=(s,i)=>['*','f'+c.houses[i].f,'h'+i,'l'+i].includes(s)
 const assigned=(u,i)=>!u[3]&&grants(u).some(([,s])=>covers(s,i))
 const existingPages=()=>c===portfolio?['companies']:role<2?[...(role===0||authorized().length?['dash']:[]),'companies','model',...(grows(c)?['map','lots','feed']:[]),'users',...(handlesEggs(c)?['prices','weights']:c.example?['prices']:[]),'ops',...(role===0?['review']:[]),'log','prefs']:[...(authorized().length?['dash']:[]),'ops','prefs']
-const can=()=>[...existingPages(),...(tripAccess()?['trips']:[]),...(hasFlock()?['flock']:[]),...(inboxFor().length?['guides']:[]),...(eggAccess()?['market']:[])]
+const can=()=>[...existingPages(),...(c!==portfolio&&role<2?['org',...(role===0?['home','book']:[])]:[]),...(tripAccess()?['trips']:[]),...(hasFlock()?['flock']:[]),...(inboxFor().length?['guides']:[]),...(eggAccess()?['market']:[])]
 function render(){
  if(reader)return renderReader()
  document.body.classList.toggle('portfolio',c===portfolio)
  if(!can().includes(page))page=role<2?'companies':'ops'
  document.documentElement.style.setProperty('--brand',c.color)
  document.title=nav[page][0]+' · '+c.name
- const link=id=>can().includes(id)?b(nav[id][0],'go:'+id,page===id?'active':'',nav[id][1]):''
- $('aside').innerHTML=`<div class="identity">${wordmark()}${b(icon('close'),'menu','mobile')}</div>${c===portfolio?'':role<2?b((c.logo?logo(c):'')+'<div><small>Empresa activa</small><b>'+c.name+'</b></div>'+icon('down'),'switch','company'):row(c.name)}
- <nav>${link('dash')}${role<2?'<small>Organizador</small>':''}${['companies','model','map','lots','users','prices','weights','feed'].map(link).join('')}${c===portfolio?'':'<small>Trabajo diario</small>'}${link('trips')}${link('ops')}${link('market')}${link('flock')}${link('guides')}${link('review')}${c===portfolio?'':'<small>Sistema</small>'}${link('log')}${link('prefs')}</nav><footer>${avatar(actor()?.[0]||'Perfil demo')}<div><b>${actor()?.[0]||'Perfil demo'}</b><small>${roles[role]}</small></div></footer>`
- $('header').innerHTML=`${c===portfolio?wordmark():b(icon('menu'),'menu','mobile')}<div class="crumb">${icon('org')} ${['ops','review','trips'].includes(page)?'Trabajo diario':page==='dash'?'Panel':'Organizador'} ${icon('right',14)} <b>${nav[page][0]}</b></div><div class="tools">${tag('Demo · Datos ficticios','gold')}${b(icon(document.body.classList.contains('dark')?'sun':'moon'),'theme','round')}<select id="role" aria-label="Cambiar perfil">${roles.map((t,i)=>'<option value="'+i+'" '+(role===i?'selected':'')+'>'+t+'</option>').join('')}</select></div>`
- $('#role').hidden=c===portfolio;$('#role').onchange=e=>{role=+e.target.value;c.person=page==='flock'&&c.focus?c.users.find(u=>grantsFor(u,c.focus).includes(role)):null;offline=false;hi=fi=sub=0;go(tripAccess()&&(page==='trips'||role===5)?'trips':page==='flock'&&flockLots().length?'flock':(role===4||page==='market')&&eggAccess()?'market':role===0?'dash':'ops')}
- $('article').innerHTML=({trips:tripView,guides:inboxView,flock:flockView,market:marketView,map:mapView,companies:mySpace,model:model,lots:lotsView,users:usersView,prices:refs,weights:refs,feed:feedView,log:historyView,dash:insights,ops:journal,review:dayReview,prefs:settings})[page]()
+ renderFrame()
+ $('#role').hidden=c===portfolio;$('#role').onchange=e=>{$('#toast').hidden=true;role=+e.target.value;c.person=page==='trips'&&role===5?c.currentTrip?.driver:page==='flock'&&c.focus?c.users.find(u=>grantsFor(u,c.focus).includes(role)):null;offline=false;hi=fi=sub=0;go(tripAccess()&&(page==='trips'||role===5)?'trips':page==='flock'&&flockLots().length?'flock':(role===4||page==='market')&&eggAccess()?'market':role===0?'home':'ops')}
+ $('article').innerHTML=({home:dashboard,org:organization,book:()=>catalogView(selectedLot(authorized())),trips:tripView,guides:inboxView,flock:flockView,market:marketView,map:mapView,companies:businesses,model:model,lots:lotsView,users:usersView,prices:refs,weights:refs,feed:feedView,log:historyView,dash:insights,ops:journal,review:dayReview,prefs:settings})[page]()
  document.querySelectorAll('button').forEach(el=>{if(!el.textContent.trim())el.setAttribute('aria-label',({menu:'Menú',theme:'Cambiar tema',close:'Cerrar',edit:'Editar'})[el.dataset.a]||'Editar nombre')})
 }
 function go(id){page=id;sub=0;render();window.scrollTo(0,0)}
@@ -135,6 +132,7 @@ function compare(){if($('#compare')){let f=$('#edit'),q=+f.elements.q.value,p=+f
 function incident(){pop('Traslado TR-104',row('Enviados','100 huevos')+row('Recibidos','98 huevos')+row('Diferencia',tag('2 · Abierta','gold'))+row('Pérdida neta en bodega','2 huevos')+row('Clasificados','96 huevos')+hint('Bodega investiga y Dirección resuelve. La diferencia de custodia no altera la producción ni se descuenta otra vez.'))}
 function action(a,n){
  if(reader)return readerAction(a,n)
+ if(nexoAction(a,n)!==false)return
  if(a==='tryTrip')return startTrips()
  if(a.startsWith('trip'))return tripAction(a,n)
  if(a==='turn')return changeHouse(+n)
@@ -143,9 +141,9 @@ function action(a,n){
  switch(a){
  case 'go':return go(n)
  case 'menu':document.body.classList.toggle('open');$('#veil').hidden=!document.body.classList.contains('open');return
- case 'switch':return pop('Selecciona una empresa',listOf(c).map(x=>b(logo(x)+x.name+icon('right'),'company:'+companies.indexOf(x),'full picker')).join('')+b('Mis empresas y ejemplos','all','full','city'))
+ case 'switch':return pop('Selecciona una empresa',companies.map(x=>b(logo(x)+x.name+icon('right'),'company:'+companies.indexOf(x),'full picker')).join('')+b('Mis empresas y ejemplos','all','full','city'))
  case 'all':dialog.close();return go('companies')
- case 'company':ci=i;c=companies[i];hi=fi=0;period=0;offline=false;dialog.close();return go(tripAccess()&&!grows(c)?'trips':'model')
+ case 'company':ci=i;c=companies[i];hi=fi=0;period=0;offline=false;dialog.close();c.person=null;c.where=null;return go(role===0?'home':'org')
  case 'close':return dialog.close()
  case 'theme':document.body.classList.toggle('dark');return render()
  case 'tab':sub=i;render();return updateSample()
@@ -195,7 +193,7 @@ document.oninput=e=>{
 }
 document.onsubmit=e=>{
  e.preventDefault();const d=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,esc(v.trim())]))
- if([...e.target.querySelectorAll('[required]')].some(x=>!x.value.trim()))return fail('Completa todos los campos.')
+ if([...e.target.querySelectorAll('[required]:enabled')].some(x=>!x.value.trim()))return fail('Completa todos los campos.')
  if(e.target.id==='sample'){c.versions.unshift(['weights',date(d.date)+' · '+active()[+d.lot].lot+' · '+d.method,types[+d.t]+' · '+d.grams+' g / '+d.count+' huevos · '+num(d.grams/d.count)+' g por huevo']);sub=2;return done('Muestra simulada')}
  apply?.(d)
 }

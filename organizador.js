@@ -4,7 +4,7 @@ const grows=x=>x.areas.some(v=>activities.slice(0,4).includes(v))
 const lays=x=>x.areas.includes(activities[1])
 const handlesEggs=x=>lays(x)||x.areas.includes(activities[5])
 const stages=x=>x.areas.filter(v=>activities.slice(0,4).includes(v))
-const portfolio={name:'Mi espacio',color:'#2455bf',users:[]}
+const portfolio={name:'Mi espacio',color:'#166150',users:[]}
 const listOf=x=>x.example?companies.filter(y=>y.example):companies.filter(y=>!y.example)
 const wordmark=()=>'<div class="wordmark">'+icon('org',26)+' Mi espacio</div>'
 companies.forEach((x,i)=>{
@@ -44,7 +44,7 @@ function businessForm(edit=false){
  const o=edit?c.details:{country:'Colombia'}
  const picks=activities.map((v,j)=>'<label><input type="checkbox" name="area'+j+'" '+(edit&&c.areas.includes(v)?'checked':'')+'>'+v+'</label>').join('')
  wide(edit?'Editar empresa':'Crear empresa',block('Identificación',grid(field(o,'name','Razón social o nombre legal *','text','required'),field(o,'trade','Nombre comercial'),field(o,'country','País *','text','required'),field(o,'nit','NIT o identificación fiscal'),field(o,'dv','Dígito de verificación'),field(o,'code','Código interno *','text','required'),field(o,'city','Domicilio principal'),field(o,'contact','Correo de contacto','email')))+
- block('Actividades *','<p>Marca todas las que correspondan. Una empresa puede trabajar en varias etapas.</p><div class="picks">'+picks+'</div><p id="modules"></p>')+
+ block('Actividades que realiza tu equipo *','<p>Marca solo las propias. Después podrás asignar servicios a otras empresas. Marca Transporte si gestionas viajes, incluso para tu propia operación.</p><div class="picks">'+picks+'</div><p id="modules"></p>')+
  block('Modelo de negocio y operación',grid(field(o,'income','¿Cómo genera ingresos?','text','placeholder="Venta, maquila, servicio…"'),field(o,'clients','Clientes o canales'),field(o,'inputs','Materias primas e insumos'),field(o,'process','Procesos o áreas de trabajo'),field(o,'outputs','Productos terminados o servicios'),field(o,'units','Unidades de entrada y salida')))+hint('Estos datos describen la operación. Las conversiones, recetas y rendimientos requieren reglas propias.'),edit?'Guardar cambios':'Crear empresa',d=>{
  const areas=activities.filter((v,j)=>d['area'+j])
  if(!areas.length)return fail('Selecciona al menos una actividad.')
@@ -52,16 +52,19 @@ function businessForm(edit=false){
  if(edit&&(c.presales?.length||c.cycles?.length)&&!areas.includes(activities[0]))return fail('Hay preventas de levante por vincular.')
  if(edit&&c.processes?.some(x=>!areas.includes(x.activity)))return fail('Hay procesos que dependen de esa actividad. Reasígnalos antes de quitarla.')
  if(edit&&((c.farms.length&&!grows({areas}))||active().some(h=>!areas.includes(h.record.stage))))return fail('Conserva las actividades de las instalaciones y lotes existentes.')
+ if(edit&&!validStructure(c,areas))return
  if(!edit){
- c={color:'#2455bf',users:[['Perfil demo',0,'*']],farms:[],sites:[],houses:[],catalog:[],feed:[],events:[],versions:[]}
+ c={color:'#166150',users:[['Perfil demo',0,'*']],farms:[],sites:[],houses:[],catalog:[],feed:[],events:[],versions:[]}
  ci=companies.push(c)-1;fi=hi=0;offline=false;period=0
  }
+ syncStructure(c,areas)
  Object.assign(c,{name:d.name,code:d.code,details:d,areas,profile:areas.join(' · ')})
- finish(edit?'Datos de empresa actualizados':'Empresa creada','model')
+ finish(edit?'Datos de empresa actualizados':'Empresa creada','org')
  })
  const explain=()=>{let x={areas:activities.filter((v,j)=>$('[name=area'+j+']').checked)}
- $('#modules').textContent='Vista disponible · Empresas y personas'+(grows(x)?' · Granjas, galpones, lotes y alimento':'')+(handlesEggs(x)?' · Pesos y tipologías':'')+'. Las demás actividades se documentan en la ficha.'}
+ $('#modules').textContent='Vista disponible · Empresas y personas'+(grows(x)?' · Granjas, galpones, lotes y alimento':'')+(handlesEggs(x)?' · Pesos y tipologías':'')+(internal(x,9)?' · Viajes y rutas':'')+'. Las demás actividades se documentan en la ficha.'}
  $('.picks').onchange=explain;explain()
+ if(!edit)companySteps(explain)
 }
 function model(){
  const o=c.details
@@ -234,9 +237,20 @@ exampleHouse.date='2026-11-24'
 Object.assign(exampleHouse.record,{arrival:exampleHouse.date,start:exampleHouse.date,birth:exampleHouse.date,birds:'10000',planWeek:'16',basis:'arrival',demoSale:true})
 addFlockExample()
 seedTrips()
-ci=-1;c=portfolio;page='companies'
+initializeDemo()
 render()
 function openExample(){
+ if(location.hash==='#crear'){
+  dialog.close();reader=null;document.body.classList.remove('guideMode','open');$('#veil').hidden=true
+  role=0;ci=0;c=companies[0];c.person=null;offline=false;hi=fi=0
+  go('companies')
+  return businessForm()
+ }
+ if(['#organizacion','#empresas','#A','#B','#C'].includes(location.hash)){
+  dialog.close();reader=null;document.body.classList.remove('guideMode');role=0;ci=0;c=companies[0];c.person=null;offline=false;hi=fi=0
+  if(location.hash.length===2)design=location.hash[1]
+  return go(location.hash==='#organizacion'?'org':location.hash==='#empresas'?'companies':'home')
+ }
  if(!['#levante','#jornada','#tamago','#paulina','#guias','#cupos','#alistamiento','#transagro'].includes(location.hash))return
  dialog.close();dialog.innerHTML='';apply=null;reader=null;document.body.classList.remove('guideMode','open');$('#veil').hidden=true
  offline=false;role=0;hi=fi=sub=0

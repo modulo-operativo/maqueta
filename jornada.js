@@ -64,11 +64,11 @@ function journal(){
  const pending=mine.filter(x=>x.wait)
  const cards=taskList(h).map(k=>{
  const [label,ic,desc]=tasksByKey[k],count=mine.filter(x=>x.key===k&&!x.wait).length
- return b('<div class="tileTop"><i>'+icon(ic,24)+'</i>'+icon('plus')+'</div><h2>'+label+'</h2><p>'+desc+'</p><small>'+(count?count+' recibidos · demo':'Registrar ahora')+(['weigh','labor','note'].includes(k)?' · Propuesta':'')+'</small>','startWork:'+k,'workTile')
+ return b('<div class="tileTop"><i>'+icon(ic,24)+'</i>'+icon('plus')+'</div><h2>'+label+'</h2><p>'+desc+'</p><small>'+(count?count+(count===1?' recibido':' recibidos')+' · demo':'Registrar ahora')+(['weigh','labor','note'].includes(k)?' · Propuesta':'')+'</small>','startWork:'+k,'workTile')
  }).join('')
  return head+(authorized().length?b('Ver mis indicadores autorizados','go:dash','text','arrow'):'')+
  (pending.length?panel(row(pending.length+' por enviar',offline?'Recupera la conexión':b('Simular envío','sync','primary'))):'')+
- '<div class="cards">'+(cards||empty('Este perfil no tiene tareas de captura para la etapa seleccionada.'))+'</div>'+
+ '<div class="cards tasks">'+(cards||empty('Este perfil no tiene tareas de captura para la etapa seleccionada.'))+'</div>'+
  panel('<h2>Mis comprobantes</h2>'+([...mine].reverse().map(x=>row(info(x.time+' · '+receiptLabels[x.key],x.summary),tag(x.wait?'Por enviar':'Recibido · demo',x.wait?'gold':''))).join('')||empty('Aquí verás únicamente tus propios registros.')))+hint('Los datos de prueba se pierden al recargar la página. El selector superior simula el cambio de persona en la tablet.')
 }
 const nowCO=()=>new Date().toLocaleTimeString('es-CO',{timeZone:'America/Bogota',hourCycle:'h23',hour:'2-digit',minute:'2-digit'})
@@ -143,7 +143,7 @@ function measure(h,k){
  state=all.length+' aves pesadas'
  }
  if(['feed','delivery'].includes(k))amount*=40
- if(k==='egg')state=['1','2','3'].every(t=>rows.some(r=>r.turn===t))?rows.length+' turnos registrados':'Parcial · '+rows.length+' turnos registrados'
+ if(k==='egg')state=['1','2','3'].every(t=>rows.some(r=>r.turn===t))?rows.length+' turnos registrados':'Parcial · '+rows.length+(rows.length===1?' turno registrado':' turnos registrados')
  if(k==='grade')state=lotMetrics(h).open?'Parcial · '+num(lotMetrics(h).open)+' pendientes':'Recepción procesada'
  return [num(amount),state]
 }
@@ -198,7 +198,7 @@ function summaryByCompany(lots){
  return panel('<details class="companyTotals"><summary>'+icon('city')+'<b>Resumen de empresa · '+lots.length+' lotes autorizados</b>'+icon('down')+'</summary><p>Solo incluye informes recibidos hoy. Tener datos de un lote no garantiza que estén completos.</p>'+rows+'</details>')
 }
 function insights(){
- if(role===0&&tripAccess()&&!grows(c))return tripDashboard()+catalogView()
+ if(role===0&&tripAccess()&&!grows(c))return tripDashboard()
  const lots=authorized(),h=selectedLot(lots)
  const list=h?Object.keys(signals).filter(k=>canSee(h,k)&&(!['egg','grade'].includes(k)||h.record.stage===activities[1])):[]
  const cards=list.map(k=>{
@@ -207,7 +207,7 @@ function insights(){
  }).join('')
  return title(role===0?'Indicadores':'Resultados compartidos',c.name+' · Corte diario · Datos ficticios',role===0?b('Configurar acceso','go:users','','people'):'')+summaryByCompany(lots)+contextBar(lots,h,false)+
  (cards?'<div class="cards">'+cards+'</div>':panel(empty('Sin lotes con indicadores habilitados.')))+
- (role===0?((h&&h.record.stage===activities[1]?panel(row('<h2>Producción y ventas</h2>',b('Abrir recorrido','go:market','text','arrow'))+grid(info('Disponible en la demo',num(lotMetrics(h).free)+' huevos'),info('Por cobrar',cop(lotMetrics(h).due)))):'')+(h?panel(row('<h2>Actividad recibida</h2>',b('Revisar jornada','go:review','text','arrow'))+sourceRows(h)):'')+catalogView(h)):'')
+ (role===0?((h&&h.record.stage===activities[1]?panel(row('<h2>Producción y ventas</h2>',b('Abrir recorrido','go:market','text','arrow'))+grid(info('Disponible en la demo',num(lotMetrics(h).free)+' huevos'),info('Por cobrar',cop(lotMetrics(h).due)))):'')+(h?panel(row('<h2>Actividad recibida</h2>',b('Revisar jornada','go:review','text','arrow'))+sourceRows(h)):'')):'')
 }
 function dayReview(){
  if(tripAccess()&&!grows(c))return tripDashboard()
